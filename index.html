@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家賃計算機 2026 | 手取りから適正家賃・初期費用を自動計算</title>
+<meta name="description" content="手取り月収から適正家賃の目安を自動計算。3分の1ルール対応。敷金・礼金・仲介手数料など初期費用の合計もシミュレーション。賃貸物件探し前に必見。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     Google AdSense — 承認後に以下のコメントを外してください
+     STEP 1: ca-pub-XXXXXXXXXXXXXXXXX を実際のパブリッシャーIDに置き換え
+     STEP 2: 3箇所の data-ad-slot="XXXXXXXXXX" を各広告ユニットIDに置き換え
+     STEP 3: 下記 <script> タグのコメントを外す
+     ============================================================ -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+<style>
+  :root {
+    --primary: #2563EB;
+    --primary-light: #EFF6FF;
+    --accent: #10B981;
+    --danger: #EF4444;
+    --warn: #F59E0B;
+    --text: #1E293B;
+    --text-sub: #64748B;
+    --border: #E2E8F0;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+
+  header {
+    background: linear-gradient(135deg, #065F46 0%, #059669 60%, #10B981 100%);
+    color: white; padding: 28px 20px 24px; text-align: center;
+  }
+  header h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+  header p  { font-size: .82rem; opacity: .88; }
+  .badge-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .badge { background: rgba(255,255,255,.18); border-radius: 20px; padding: 3px 10px; font-size: .72rem; font-weight: 600; }
+
+  .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+  .card-title { font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: var(--text-sub); text-transform: uppercase; margin-bottom: 16px; }
+
+  /* Input styles */
+  label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; margin-top: 16px; }
+  label:first-of-type { margin-top: 0; }
+  input[type=range] { width: 100%; accent-color: var(--primary); }
+  .val-display { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+  .sub-note { font-size: .75rem; color: var(--text-sub); margin-top: 2px; }
+  select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-family: inherit; font-size: .92rem;
+    background: white; color: var(--text); appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; cursor: pointer;
+  }
+
+  /* Ratio selector */
+  .ratio-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+  .ratio-btn {
+    padding: 10px 4px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: white; font-family: inherit; font-size: .82rem; font-weight: 600;
+    cursor: pointer; text-align: center; transition: all .15s; color: var(--text);
+  }
+  .ratio-btn.active { border-color: var(--accent); background: #F0FDF4; color: #065F46; }
+  .ratio-btn small { display: block; font-size: .68rem; font-weight: 400; color: var(--text-sub); margin-top: 2px; }
+  .ratio-btn.active small { color: #059669; }
+
+  /* Hero result */
+  .hero { background: linear-gradient(135deg, #065F46 0%, #059669 100%); color: white; border-radius: 16px; padding: 24px 20px; margin-bottom: 16px; text-align: center; }
+  .hero-label { font-size: .8rem; opacity: .85; margin-bottom: 4px; }
+  .hero-amount { font-size: 2.6rem; font-weight: 700; letter-spacing: -.02em; }
+  .hero-sub { font-size: .82rem; opacity: .8; margin-top: 6px; }
+  .hero-chips { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .hero-chip { background: rgba(255,255,255,.15); border-radius: 20px; padding: 5px 12px; font-size: .78rem; }
+
+  /* Breakdown table */
+  .breakdown-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .breakdown-table tr { border-bottom: 1px solid #F1F5F9; }
+  .breakdown-table tr:last-child { border-bottom: none; }
+  .breakdown-table td { padding: 9px 4px; }
+  .breakdown-table td:last-child { text-align: right; font-weight: 600; }
+  .row-positive td:last-child { color: var(--accent); }
+  .row-negative td:last-child { color: var(--danger); }
+  .row-warn td:last-child { color: var(--warn); }
+  .row-total td { font-weight: 700; font-size: .92rem; border-top: 2px solid var(--border); padding-top: 12px; }
+  .tag { display: inline-block; font-size: .65rem; background: #F1F5F9; color: var(--text-sub); border-radius: 4px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; }
+  .tag-green { background: #F0FDF4; color: #15803D; }
+  .tag-warn  { background: #FFFBEB; color: #B45309; }
+
+  /* Life balance bar */
+  .balance-bar-wrap { margin: 12px 0 4px; height: 10px; background: #F1F5F9; border-radius: 99px; overflow: hidden; }
+  .balance-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #34D399); transition: width .4s; }
+  .balance-labels { display: flex; justify-content: space-between; font-size: .72rem; color: var(--text-sub); }
+
+  /* Alert */
+  .alert { padding: 10px 14px; border-radius: 10px; font-size: .8rem; margin-bottom: 12px; line-height: 1.6; }
+  .alert-warn { background: #FFFBEB; border-left: 3px solid var(--warn); color: #92400E; }
+  .alert-ok   { background: #F0FDF4; border-left: 3px solid var(--accent); color: #14532D; }
+  .alert-danger { background: #FEF2F2; border-left: 3px solid var(--danger); color: #7F1D1D; }
+
+  /* Cross-link banner */
+  .cross-link {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--primary-light); border-radius: 12px; padding: 14px 16px;
+    text-decoration: none; color: var(--primary); margin-bottom: 16px;
+    border: 1.5px solid #BFDBFE; transition: background .15s;
+  }
+  .cross-link:hover { background: #DBEAFE; }
+  .cross-link-left { font-size: .88rem; font-weight: 600; }
+  .cross-link-sub { font-size: .75rem; color: #3B82F6; margin-top: 2px; font-weight: 400; }
+
+  /* ref section */
+  .ref-list { display: flex; flex-direction: column; gap: 8px; }
+  .ref-item { background: #F8FAFC; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+  .ref-item summary { display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; list-style: none; font-size: .85rem; font-weight: 600; }
+  .ref-item summary::-webkit-details-marker { display: none; }
+  .ref-item summary:hover { background: #F1F5F9; }
+  .ref-item[open] summary { background: var(--primary-light); border-bottom: 1px solid var(--border); }
+  .ref-icon { font-size: 1rem; flex-shrink: 0; }
+  .ref-name { flex: 1; }
+  .ref-tag { display: inline-block; font-size: .65rem; background: #F0FDF4; color: #15803D; border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+  .ref-arrow { font-size: .75rem; color: var(--text-sub); transition: transform .2s; }
+  .ref-item[open] .ref-arrow { transform: rotate(90deg); }
+  .ref-body { padding: 12px 14px; font-size: .8rem; line-height: 1.7; color: var(--text-sub); }
+  .ref-link { color: var(--primary); text-decoration: none; }
+  .ref-link:hover { text-decoration: underline; }
+
+  /* ad slot */
+  .ad-wrap { min-height: 90px; margin-bottom: 16px; border-radius: 10px; overflow: hidden; }
+  .ad-wrap ins:empty { display: block; min-height: 90px; background: #f1f5f9; }
+
+  /* save toast */
+  .save-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1E293B; color: white; padding: 10px 20px; border-radius: 99px; font-size: .85rem; font-weight: 500; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 999; }
+  .save-toast.show { opacity: 1; }
+
+  footer { text-align: center; padding: 20px; font-size: .75rem; color: var(--text-sub); }
+  footer a { color: var(--text-sub); text-decoration: none; margin: 0 8px; }
+  footer a:hover { text-decoration: underline; }
+
+  @media(max-width:400px) { .ratio-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏠 家賃計算機 2026</h1>
+  <p>手取り月収から適正家賃・初期費用を自動シミュレーション</p>
+  <div class="badge-row">
+    <span class="badge">3分の1ルール対応</span>
+    <span class="badge">初期費用計算</span>
+    <span class="badge">残り生活費チェック</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- AdSense top -->
+  <div class="ad-wrap">
+    <ins class="adsbygoogle" style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"
+         data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- Input card -->
+  <div class="card">
+    <div class="card-title">💰 収入情報</div>
+
+    <label>手取り月収</label>
+    <div class="val-display" id="take-disp">200,000 円</div>
+    <input type="range" id="take-slider" min="100000" max="800000" step="5000" value="200000" oninput="onSlider()">
+    <div class="sub-note">※ 手取り月収が不明な場合は <a href="https://tetori-calc.com" target="_blank" style="color:var(--primary)">手取り計算機</a> でご確認ください</div>
+
+    <label>家賃の割合ルール</label>
+    <div class="ratio-grid">
+      <button class="ratio-btn" data-pct="0.25" onclick="setRatio(this)">25%<small>余裕あり</small></button>
+      <button class="ratio-btn active" data-pct="0.30" onclick="setRatio(this)">30%<small>標準</small></button>
+      <button class="ratio-btn" data-pct="0.333" onclick="setRatio(this)">33%<small>3分の1</small></button>
+      <button class="ratio-btn" data-pct="0.40" onclick="setRatio(this)">40%<small>やや高め</small></button>
+    </div>
+
+    <label>家族構成</label>
+    <select id="family" onchange="calc()">
+      <option value="single">単身（1人）</option>
+      <option value="couple">2人暮らし</option>
+      <option value="family">3人以上</option>
+    </select>
+
+    <label>エリア</label>
+    <select id="area" onchange="calc()">
+      <option value="urban">都市部（東京・大阪・名古屋など）</option>
+      <option value="suburb">地方都市</option>
+    </select>
+  </div>
+
+  <!-- Result hero -->
+  <div class="hero" id="hero">
+    <div class="hero-label">月々の家賃目安</div>
+    <div class="hero-amount" id="rent-hero">60,000 円</div>
+    <div class="hero-sub" id="hero-sub">手取りの30%</div>
+    <div class="hero-chips">
+      <span class="hero-chip" id="chip-remain">残り生活費: —</span>
+      <span class="hero-chip" id="chip-annual">年間家賃: —</span>
+    </div>
+  </div>
+
+  <!-- Alert -->
+  <div class="alert" id="alert-box"></div>
+
+  <!-- Life balance bar -->
+  <div class="card">
+    <div class="card-title">📊 生活費バランス</div>
+    <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:6px;">
+      <span>家賃 <strong id="bar-rent-pct">30%</strong></span>
+      <span>残り生活費 <strong id="bar-remain-pct">70%</strong></span>
+    </div>
+    <div class="balance-bar-wrap">
+      <div class="balance-bar" id="balance-bar" style="width:30%"></div>
+    </div>
+    <div class="balance-labels">
+      <span id="lbl-rent">—</span>
+      <span id="lbl-remain">—</span>
+    </div>
+  </div>
+
+  <!-- AdSense mid -->
+  <div class="ad-wrap">
+    <ins class="adsbygoogle" style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"
+         data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- Initial costs -->
+  <div class="card">
+    <div class="card-title">🏷️ 初期費用シミュレーション</div>
+    <p style="font-size:.78rem;color:var(--text-sub);margin-bottom:12px;">※ 目安の金額です。物件・条件により異なります。</p>
+
+    <p style="font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:8px;">■ 通常物件（敷金あり）</p>
+    <table class="breakdown-table" id="init-table-normal"></table>
+
+    <p style="font-size:.82rem;font-weight:700;color:var(--accent);margin:16px 0 8px;">■ 敷金ゼロ物件</p>
+    <table class="breakdown-table" id="init-table-zero"></table>
+  </div>
+
+  <!-- Cross link to 手取り計算機 -->
+  <a class="cross-link" href="https://tetori-calc.com" target="_blank" rel="noopener">
+    <div>
+      <div class="cross-link-left">💴 手取り計算機はこちら</div>
+      <div class="cross-link-sub">月給・年収から実際の手取りを計算 → tetori-calc.com</div>
+    </div>
+    <span style="font-size:1.2rem;">↗</span>
+  </a>
+
+  <!-- 出典 -->
+  <div class="card">
+    <div class="card-title">📚 計算の根拠・参考情報</div>
+    <div class="ref-list">
+
+      <details class="ref-item">
+        <summary>
+          <span class="ref-icon">🏠</span>
+          <span class="ref-name">家賃の3分の1ルール <span class="ref-tag">一般的目安</span></span>
+          <span class="ref-arrow">›</span>
+        </summary>
+        <div class="ref-body">
+          手取り月収の3分の1（約33%）を家賃の上限とする考え方。日本の賃貸業界で広く使われる目安です。収入が低い場合は25〜30%に抑えることを推奨する専門家も多くいます。<br>
+          <a href="https://suumo.jp/article/oyakudachi/oyaku/chintai/ch_knowhow/yachin_medyasu/" class="ref-link" target="_blank" rel="noopener">SUUMO 家賃の目安について ↗</a>
+        </div>
+      </details>
+
+      <details class="ref-item">
+        <summary>
+          <span class="ref-icon">🔑</span>
+          <span class="ref-name">初期費用の相場 <span class="ref-tag">国土交通省データ</span></span>
+          <span class="ref-arrow">›</span>
+        </summary>
+        <div class="ref-body">
+          賃貸契約の初期費用は敷金（1〜2ヶ月）、礼金（0〜2ヶ月）、仲介手数料（家賃の1ヶ月+税）、前家賃、保証会社費用などが一般的。都市部では礼金・仲介手数料が高めの傾向があります。<br>
+          <a href="https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk3_000055.html" class="ref-link" target="_blank" rel="noopener">国土交通省 賃貸住宅標準契約書 ↗</a>
+        </div>
+      </details>
+
+      <details class="ref-item">
+        <summary>
+          <span class="ref-icon">🚚</span>
+          <span class="ref-name">引越し費用相場 <span class="ref-tag">全日本トラック協会</span></span>
+          <span class="ref-arrow">›</span>
+        </summary>
+        <div class="ref-body">
+          単身（荷物少なめ）約3〜6万円、2人暮らし約6〜12万円、3人以上約10〜18万円が目安。時期・距離・荷物量により大きく変動。引越し繁忙期（2〜4月）は1.5〜2倍になることも。<br>
+          <a href="https://www.zennichi.or.jp/" class="ref-link" target="_blank" rel="noopener">全日本不動産協会 ↗</a>
+        </div>
+      </details>
+
+    </div>
+  </div>
+
+  <!-- AdSense bottom -->
+  <div class="ad-wrap">
+    <ins class="adsbygoogle" style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"
+         data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+</div>
+
+<footer>
+  <a href="/privacy.html">プライバシーポリシー</a>
+  <a href="https://tetori-calc.com" target="_blank">手取り計算機</a>
+  <p style="margin-top:8px;">© 2026 家賃計算機 | 本計算結果はあくまで目安です</p>
+</footer>
+
+<div class="save-toast" id="save-toast"></div>
+<canvas id="export-canvas" style="display:none;"></canvas>
+
+<script>
+let _ratio = 0.30;
+
+function onSlider() {
+  const v = +document.getElementById('take-slider').value;
+  document.getElementById('take-disp').textContent = v.toLocaleString('ja-JP') + ' 円';
+  calc();
+}
+
+function setRatio(btn) {
+  document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  _ratio = +btn.dataset.pct;
+  calc();
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('ja-JP') + ' 円'; }
+
+function buildInitTable(tableId, rows) {
+  const t = document.getElementById(tableId);
+  t.innerHTML = '';
+  let total = 0;
+  rows.forEach(r => {
+    total += r.val;
+    const tr = document.createElement('tr');
+    if (r.isTotal) tr.className = 'row-total';
+    tr.innerHTML = `<td>${r.label}${r.tag ? `<span class="tag ${r.tagCls||''}">${r.tag}</span>` : ''}</td><td>${r.isTotal ? fmt(total) : fmt(r.val)}</td>`;
+    t.appendChild(tr);
+  });
+}
+
+function calc() {
+  const take   = +document.getElementById('take-slider').value;
+  const family = document.getElementById('family').value;
+  const area   = document.getElementById('area').value;
+
+  // 適正家賃
+  const rent = Math.round(take * _ratio / 1000) * 1000;
+  const remain = take - rent;
+  const annualRent = rent * 12;
+  const pct = Math.round(_ratio * 100);
+
+  // Hero
+  document.getElementById('rent-hero').textContent = fmt(rent);
+  document.getElementById('hero-sub').textContent  = `手取りの${pct === 33 ? '33（約3分の1）' : pct}%`;
+  document.getElementById('chip-remain').textContent = '残り生活費: ' + fmt(remain);
+  document.getElementById('chip-annual').textContent = '年間家賃: ' + fmt(annualRent);
+
+  // Bar
+  const barPct = Math.min(pct, 100);
+  document.getElementById('balance-bar').style.width = barPct + '%';
+  document.getElementById('bar-rent-pct').textContent   = pct + '%';
+  document.getElementById('bar-remain-pct').textContent = (100 - pct) + '%';
+  document.getElementById('lbl-rent').textContent    = fmt(rent);
+  document.getElementById('lbl-remain').textContent  = fmt(remain);
+
+  // Alert
+  const alertBox = document.getElementById('alert-box');
+  alertBox.className = 'alert';
+  if (_ratio <= 0.25) {
+    alertBox.className += ' alert-ok';
+    alertBox.innerHTML = '✅ <strong>余裕のある家賃設定です。</strong> 貯金・投資・趣味への支出にも余裕が生まれます。';
+  } else if (_ratio <= 0.30) {
+    alertBox.className += ' alert-ok';
+    alertBox.innerHTML = '✅ <strong>理想的な家賃バランスです。</strong> 一般的に推奨される範囲内です。';
+  } else if (_ratio <= 0.333) {
+    alertBox.className += ' alert-warn';
+    alertBox.innerHTML = '⚠️ <strong>3分の1ルールの上限付近です。</strong> 食費・光熱費・交通費などを考慮して慎重に判断してください。';
+  } else {
+    alertBox.className += ' alert-danger';
+    alertBox.innerHTML = '❗ <strong>家賃が手取りの40%を超えています。</strong> 生活費が圧迫される可能性があります。なるべく家賃を抑えることを検討してください。';
+  }
+
+  // 初期費用計算
+  // 引越し費用
+  const moveCost = family === 'single' ? 50000 : family === 'couple' ? 90000 : 130000;
+  // 都市部/地方係数
+  const reikin = area === 'urban' ? rent : 0; // 地方は礼金0が多い
+
+  // 通常物件（敷金2ヶ月、礼金1ヶ月）
+  const normalRows = [
+    { label: '敷金',         val: rent * 2,   tag: '2ヶ月' },
+    { label: '礼金',         val: reikin,      tag: area === 'urban' ? '1ヶ月' : 'なし', tagCls: 'tag-green' },
+    { label: '仲介手数料',   val: Math.round(rent * 1.1), tag: '家賃×1.1' },
+    { label: '前家賃',       val: rent,        tag: '1ヶ月' },
+    { label: '保証会社費用', val: Math.round(rent * 0.5), tag: '家賃×0.5', tagCls: 'tag-warn' },
+    { label: '火災保険料',   val: 15000,       tag: '初年度目安' },
+    { label: '鍵交換費用',   val: 15000,       tag: '目安' },
+    { label: '引越し費用',   val: moveCost,    tag: family === 'single' ? '単身' : family === 'couple' ? '2人' : '3人以上' },
+    { label: '合計',         val: 0, isTotal: true },
+  ];
+
+  // 敷金ゼロ物件（月々の保証料が高め）
+  const zeroRows = [
+    { label: '敷金',         val: 0,           tag: '0円', tagCls: 'tag-green' },
+    { label: '礼金',         val: reikin,      tag: area === 'urban' ? '1ヶ月' : 'なし', tagCls: 'tag-green' },
+    { label: '仲介手数料',   val: Math.round(rent * 1.1), tag: '家賃×1.1' },
+    { label: '前家賃',       val: rent,        tag: '1ヶ月' },
+    { label: '保証会社費用', val: Math.round(rent * 1.0), tag: '家賃×1.0', tagCls: 'tag-warn' },
+    { label: '火災保険料',   val: 15000,       tag: '初年度目安' },
+    { label: '鍵交換費用',   val: 15000,       tag: '目安' },
+    { label: '引越し費用',   val: moveCost,    tag: family === 'single' ? '単身' : family === 'couple' ? '2人' : '3人以上' },
+    { label: '合計',         val: 0, isTotal: true },
+  ];
+
+  buildInitTable('init-table-normal', normalRows);
+  buildInitTable('init-table-zero',   zeroRows);
+}
+
+// Init
+calc();
+</script>
+</body>
+</html>
